@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WeatherNow: City Weather Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1 class="app-title">WeatherNow</h1>
+
+      <form class="search-form" role="search">
+        <label class="search-label" for="city-input">City</label>
+        <input class="search-input" id="city-input" type="text" placeholder="Search for a city" autocomplete="off">
+        <button class="search-button" type="submit">Search</button>
+      </form>
+    </header>
+
+    <section class="current-weather" aria-labelledby="current-city">
+      <div class="current-main">
+        <h2 class="current-city" id="current-city">Ranchi, India</h2>
+        <p class="current-date">Wednesday, 16 December</p>
+        <p class="current-temp">24°C</p>
+        <p class="current-condition">Partly cloudy</p>
+      </div>
+
+      <div class="current-side">
+        <span class="current-icon" role="img" aria-label="Partly cloudy">⛅</span>
+        <dl class="current-details">
+          <div class="detail">
+            <dt>Wind</dt>
+            <dd class="current-wind">12 km/h</dd>
+          </div>
+          <div class="detail">
+            <dt>Humidity</dt>
+            <dd class="current-humidity">58%</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="forecast" aria-labelledby="forecast-heading">
+      <h2 class="forecast-heading" id="forecast-heading">7-day forecast</h2>
+
+      <div class="forecast-row">
+        <article class="forecast-card">
+          <h3 class="forecast-day">Wed</h3>
+          <span class="forecast-icon" role="img" aria-label="Partly cloudy">⛅</span>
+          <p class="forecast-max">25°</p>
+          <p class="forecast-min">12°</p>
+        </article>
+
+        <article class="forecast-card">
+          <h3 class="forecast-day">Thu</h3>
+          <span class="forecast-icon" role="img" aria-label="Sunny">☀️</span>
+          <p class="forecast-max">27°</p>
+          <p class="forecast-min">13°</p>
+        </article>
+
+        <article class="forecast-card">
+          <h3 class="forecast-day">Fri</h3>
+          <span class="forecast-icon" role="img" aria-label="Sunny">☀️</span>
+          <p class="forecast-max">28°</p>
+          <p class="forecast-min">14°</p>
+        </article>
+
+        <article class="forecast-card">
+          <h3 class="forecast-day">Sat</h3>
+          <span class="forecast-icon" role="img" aria-label="Cloudy">☁️</span>
+          <p class="forecast-max">24°</p>
+          <p class="forecast-min">14°</p>
+        </article>
+
+        <article class="forecast-card">
+          <h3 class="forecast-day">Sun</h3>
+          <span class="forecast-icon" role="img" aria-label="Rain">🌧️</span>
+          <p class="forecast-max">21°</p>
+          <p class="forecast-min">13°</p>
+        </article>
+
+        <article class="forecast-card">
+          <h3 class="forecast-day">Mon</h3>
+          <span class="forecast-icon" role="img" aria-label="Rain">🌧️</span>
+          <p class="forecast-max">20°</p>
+          <p class="forecast-min">12°</p>
+        </article>
+
+        <article class="forecast-card">
+          <h3 class="forecast-day">Tue</h3>
+          <span class="forecast-icon" role="img" aria-label="Partly cloudy">⛅</span>
+          <p class="forecast-max">23°</p>
+          <p class="forecast-min">11°</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

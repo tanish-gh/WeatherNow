@@ -1,0 +1,244 @@
+
+:root {
+  --bg: #eaf1f6;
+  --surface: #ffffff;
+  --ink: #14283a;
+  --ink-soft: #5b7084;
+  --accent: #1f6fb2;
+  --accent-dark: #17598f;
+  --hero-from: #1f6fb2;
+  --hero-to: #153f66;
+  --hero-ink: #f4f9fd;
+  --border: #d3e0ea;
+
+  --radius: 16px;
+  --gap: 1rem;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1, h2, h3, p, dl, dd {
+  margin: 0;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ---------- Header and search ---------- */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.app-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 320px;
+  max-width: 460px;
+}
+
+.search-label {
+  /* Visible to screen readers, hidden on screen (the placeholder shows the purpose) */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.search-input::placeholder {
+  color: var(--ink-soft);
+}
+
+.search-button {
+  padding: 0.75rem 1.25rem;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.search-button:hover {
+  background: var(--accent-dark);
+}
+
+.search-input:focus-visible,
+.search-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Current weather ---------- */
+.current-weather {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem;
+  color: var(--hero-ink);
+  background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
+  border-radius: calc(var(--radius) + 8px);
+}
+
+.current-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.current-city {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.current-date {
+  opacity: 0.8;
+}
+
+.current-temp {
+  margin-top: 0.5rem;
+  font-size: clamp(4.5rem, 14vw, 7.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.current-condition {
+  margin-top: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.current-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.current-icon {
+  font-size: clamp(4.5rem, 12vw, 6.5rem);
+  line-height: 1;
+}
+
+.current-details {
+  display: flex;
+  gap: 2rem;
+}
+
+.detail dt {
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+.detail dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+/* ---------- Forecast ---------- */
+.forecast-heading {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.forecast-row {
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;              /* stretch goal: scroll sideways on small screens */
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x proximity;
+}
+
+.forecast-card {
+  flex: 1 0 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  scroll-snap-align: start;
+}
+
+.forecast-day {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.forecast-icon {
+  font-size: 2rem;
+  line-height: 1.4;
+}
+
+.forecast-max {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.forecast-min {
+  color: var(--ink-soft);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  .current-weather {
+    padding: 1.5rem;
+  }
+
+  .current-side {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+}
