@@ -14,31 +14,36 @@
     <header class="app-header">
       <h1 class="app-title">WeatherNow</h1>
 
-      <form class="search-form" role="search">
+      <form class="search-form" role="search" novalidate>
         <label class="search-label" for="city-input">City</label>
         <input class="search-input" id="city-input" type="text" placeholder="Search for a city" autocomplete="off">
         <button class="search-button" type="submit">Search</button>
       </form>
+
+      <button class="unit-toggle" type="button" aria-label="Switch temperature unit">Switch to °F</button>
     </header>
 
+    <p class="search-message" role="status"></p>
+
+    <!-- Filled in by renderCurrent() in script.js -->
     <section class="current-weather" aria-labelledby="current-city">
       <div class="current-main">
-        <h2 class="current-city" id="current-city">Ranchi, India</h2>
-        <p class="current-date">Wednesday, 16 December</p>
-        <p class="current-temp">24°C</p>
-        <p class="current-condition">Partly cloudy</p>
+        <h2 class="current-city" id="current-city"></h2>
+        <p class="current-date"></p>
+        <p class="current-temp"></p>
+        <p class="current-condition"></p>
       </div>
 
       <div class="current-side">
-        <span class="current-icon" role="img" aria-label="Partly cloudy">⛅</span>
+        <span class="current-icon" role="img" aria-label=""></span>
         <dl class="current-details">
           <div class="detail">
             <dt>Wind</dt>
-            <dd class="current-wind">12 km/h</dd>
+            <dd class="current-wind"></dd>
           </div>
           <div class="detail">
             <dt>Humidity</dt>
-            <dd class="current-humidity">58%</dd>
+            <dd class="current-humidity"></dd>
           </div>
         </dl>
       </div>
@@ -46,57 +51,8 @@
 
     <section class="forecast" aria-labelledby="forecast-heading">
       <h2 class="forecast-heading" id="forecast-heading">7-day forecast</h2>
-
-      <div class="forecast-row">
-        <article class="forecast-card">
-          <h3 class="forecast-day">Wed</h3>
-          <span class="forecast-icon" role="img" aria-label="Partly cloudy">⛅</span>
-          <p class="forecast-max">25°</p>
-          <p class="forecast-min">12°</p>
-        </article>
-
-        <article class="forecast-card">
-          <h3 class="forecast-day">Thu</h3>
-          <span class="forecast-icon" role="img" aria-label="Sunny">☀️</span>
-          <p class="forecast-max">27°</p>
-          <p class="forecast-min">13°</p>
-        </article>
-
-        <article class="forecast-card">
-          <h3 class="forecast-day">Fri</h3>
-          <span class="forecast-icon" role="img" aria-label="Sunny">☀️</span>
-          <p class="forecast-max">28°</p>
-          <p class="forecast-min">14°</p>
-        </article>
-
-        <article class="forecast-card">
-          <h3 class="forecast-day">Sat</h3>
-          <span class="forecast-icon" role="img" aria-label="Cloudy">☁️</span>
-          <p class="forecast-max">24°</p>
-          <p class="forecast-min">14°</p>
-        </article>
-
-        <article class="forecast-card">
-          <h3 class="forecast-day">Sun</h3>
-          <span class="forecast-icon" role="img" aria-label="Rain">🌧️</span>
-          <p class="forecast-max">21°</p>
-          <p class="forecast-min">13°</p>
-        </article>
-
-        <article class="forecast-card">
-          <h3 class="forecast-day">Mon</h3>
-          <span class="forecast-icon" role="img" aria-label="Rain">🌧️</span>
-          <p class="forecast-max">20°</p>
-          <p class="forecast-min">12°</p>
-        </article>
-
-        <article class="forecast-card">
-          <h3 class="forecast-day">Tue</h3>
-          <span class="forecast-icon" role="img" aria-label="Partly cloudy">⛅</span>
-          <p class="forecast-max">23°</p>
-          <p class="forecast-min">11°</p>
-        </article>
-      </div>
+      <!-- Forecast cards are created by renderForecast() in script.js -->
+      <div class="forecast-row"></div>
     </section>
   </main>
 

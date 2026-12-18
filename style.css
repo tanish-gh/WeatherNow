@@ -1,4 +1,4 @@
-
+/* ---------- Design tokens ---------- */
 :root {
   --bg: #eaf1f6;
   --surface: #ffffff;
@@ -67,6 +67,34 @@ h1, h2, h3, p, dl, dd {
   gap: 0.5rem;
   flex: 1 1 320px;
   max-width: 460px;
+}
+
+.unit-toggle {
+  padding: 0.75rem 1.25rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.unit-toggle:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.unit-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.search-message {
+  min-height: 1.5rem;
+  margin-top: -0.75rem;
+  color: #b3261e;
+  font-weight: 500;
 }
 
 .search-label {
@@ -241,4 +269,40 @@ h1, h2, h3, p, dl, dd {
     justify-content: space-between;
     width: 100%;
   }
+}
+
+/* ---------- Condition themes (stretch goal) ---------- */
+body {
+  transition: background-color 0.3s;
+}
+
+body[data-weather="sunny"] {
+  --bg: #fdf3d9;
+  --hero-from: #e8942b;
+  --hero-to: #b9561a;
+  --accent: #b9561a;
+  --accent-dark: #8f3f10;
+  --border: #ecd9a8;
+}
+
+body[data-weather="cloudy"] {
+  --bg: #e9edf1;
+  --hero-from: #5f7387;
+  --hero-to: #38495a;
+  --accent: #38495a;
+  --accent-dark: #263441;
+  --border: #d0d8e0;
+}
+
+body[data-weather="rainy"] {
+  --bg: #e1ebf4;
+  --hero-from: #2f5d8a;
+  --hero-to: #1a2f4d;
+  --accent: #2f5d8a;
+  --accent-dark: #1f4468;
+  --border: #c5d6e5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
 }
