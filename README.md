@@ -2,18 +2,14 @@
 
 A weather dashboard built with plain HTML, CSS and JavaScript.
 
-- Dashboard is rendered by JavaScript from a `sampleWeather` object (`current` + 7-day `daily` array)
-- `renderCurrent()` and `renderForecast()` build the cards; no forecast HTML is hard-coded
-- `getWeatherEmoji()` maps a condition to an emoji
-- °C/°F toggle: temperatures are stored in Celsius and converted only when rendering
-- Search form rejects empty input with a message and shows the typed city name for now
-- Background colour changes with the current condition (sunny, cloudy, rainy)
+- Search any city: the [Open-Meteo](https://open-meteo.com/) geocoding API turns the name into coordinates, then the forecast API returns current weather and a 7-day forecast (no API key needed)
+- `getCoordinates()` and `getWeather()` use `fetch` with `async`/`await` and check `response.ok`
+- The API response is mapped into the same data shape used in Week 2, so the render functions did not change
+- `getWeatherEmoji()` and `getWeatherText()` use Open-Meteo weather codes
+- Loading message while fetching (Search button disabled), "City not found" for unknown cities, and a friendly error for network failures
+- °C/°F toggle works with live data
+- Stretch goal: "Use my location" button using `navigator.geolocation`
 
-The static layout, filled with sample data:
-- Search bar with a labelled input and a Search button
-- Large current-weather card (city, date, temperature, conditions, wind, humidity)
-- Row of 7 forecast cards that share one `.forecast-card` class
-- Flexbox layout, CSS variables for colours and spacing, no inline styles
-- Forecast row scrolls horizontally on small screens
+## Run it
 
 Open `index.html` in a browser. No build step needed.

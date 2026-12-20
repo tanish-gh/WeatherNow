@@ -20,10 +20,13 @@
         <button class="search-button" type="submit">Search</button>
       </form>
 
-      <button class="unit-toggle" type="button" aria-label="Switch temperature unit">Switch to °F</button>
+      <div class="header-actions">
+        <button class="location-button" type="button">📍 Use my location</button>
+        <button class="unit-toggle" type="button" aria-label="Switch temperature unit">Switch to °F</button>
+      </div>
     </header>
 
-    <p class="search-message" role="status"></p>
+    <p class="search-message" role="status" aria-live="polite"></p>
 
     <!-- Filled in by renderCurrent() in script.js -->
     <section class="current-weather" aria-labelledby="current-city">
