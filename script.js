@@ -5,7 +5,7 @@ const sampleWeather = {
     temp: 24,
     code: 2,
     wind: 12,      
-    humidity: 58   
+    humidity: 58  
   },
   daily: [
     { date: "2026-12-18", code: 2,  max: 25, min: 12 },
@@ -15,15 +15,56 @@ const sampleWeather = {
     { date: "2026-12-22", code: 61, max: 21, min: 13 },
     { date: "2026-12-23", code: 63, max: 20, min: 12 },
     { date: "2026-12-24", code: 2,  max: 23, min: 11 }
-  ]
+  ],
+  hourly: [] 
 };
 
 const DEFAULT_CITY = "Ranchi";
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const STORAGE_KEYS = {
+  saved: "weathernow:saved",
+  last: "weathernow:last",
+  unit: "weathernow:unit"
+};
 
-let unit = "C"; 
+function readStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch (error) {
+    console.warn(`Could not read "${key}" from storage`, error);
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.warn(`Could not save "${key}" to storage`, error);
+  }
+}
+
+function isValidPlace(place) {
+  return Boolean(place) &&
+    typeof place.name === "string" && place.name.trim() !== "" &&
+    Number.isFinite(place.latitude) && Number.isFinite(place.longitude);
+}
+
+function loadSavedCities() {
+  const stored = readStorage(STORAGE_KEYS.saved, []);
+  if (!Array.isArray(stored)) return [];
+  return stored
+    .filter(isValidPlace)
+    .map(({ name, latitude, longitude }) => ({ name, latitude, longitude }));
+}
+
+let unit = readStorage(STORAGE_KEYS.unit, "C") === "F" ? "F" : "C"; 
 let weather = sampleWeather;
+let currentPlace = null;         
+let savedCities = loadSavedCities();
+let isLoading = false;
 
 const searchForm = document.querySelector(".search-form");
 const cityInput = document.querySelector("#city-input");
@@ -31,6 +72,11 @@ const searchButton = document.querySelector(".search-button");
 const searchMessage = document.querySelector(".search-message");
 const unitToggle = document.querySelector(".unit-toggle");
 const locationButton = document.querySelector(".location-button");
+
+const savedHeading = document.querySelector(".saved-heading");
+const savedEmpty = document.querySelector(".saved-empty");
+const savedList = document.querySelector(".saved-list");
+const saveButton = document.querySelector(".save-button");
 
 const currentSection = document.querySelector(".current-weather");
 const currentCity = document.querySelector(".current-city");
@@ -41,6 +87,8 @@ const currentIcon = document.querySelector(".current-icon");
 const currentWind = document.querySelector(".current-wind");
 const currentHumidity = document.querySelector(".current-humidity");
 const forecastRow = document.querySelector(".forecast-row");
+const hourlySection = document.querySelector(".hourly");
+const hourlyChart = document.querySelector(".hourly-chart");
 
 function getWeatherText(code) {
   if (code === 0) return "Clear sky";
@@ -116,6 +164,8 @@ async function getWeather(lat, lon) {
     longitude: lon,
     current: "temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m",
     daily: "weather_code,temperature_2m_max,temperature_2m_min",
+    hourly: "temperature_2m",
+    forecast_days: 7,
     timezone: "auto"
   });
   const response = await fetch(`${FORECAST_URL}?${params}`);
@@ -129,7 +179,7 @@ function toWeatherData(cityName, api) {
   return {
     current: {
       city: cityName,
-      date: api.current.time.slice(0, 10),
+      date: api.current.time.slice(0, 10), 
       temp: api.current.temperature_2m,
       code: api.current.weather_code,
       wind: Math.round(api.current.wind_speed_10m),
@@ -140,9 +190,53 @@ function toWeatherData(cityName, api) {
       code: api.daily.weather_code[i],
       max: api.daily.temperature_2m_max[i],
       min: api.daily.temperature_2m_min[i]
-    }))
+    })),
+    hourly: api.hourly
+      ? api.hourly.time.slice(0, 24).map((time, i) => ({
+          hour: Number(time.slice(11, 13)),
+          temp: api.hourly.temperature_2m[i]
+        }))
+      : []
   };
 }
+function sameCity(a, b) {
+  const closeCoordinates =
+    Math.abs(a.latitude - b.latitude) < 0.01 && Math.abs(a.longitude - b.longitude) < 0.01;
+  return closeCoordinates || a.name.toLowerCase() === b.name.toLowerCase();
+}
+
+function isSaved(place) {
+  return savedCities.some((city) => sameCity(city, place));
+}
+
+function saveCurrentCity() {
+  if (!currentPlace || !currentPlace.canSave) return;
+
+  if (isSaved(currentPlace)) {
+    showMessage(`${currentPlace.name} is already saved.`);
+    return;
+  }
+
+  const { name, latitude, longitude } = currentPlace;
+  savedCities.push({ name, latitude, longitude });
+  writeStorage(STORAGE_KEYS.saved, savedCities);
+  renderSaved();
+  updateSaveButton();
+  showMessage(`Saved ${name}.`);
+}
+
+function removeSavedCity(index) {
+  const [removed] = savedCities.splice(index, 1);
+  writeStorage(STORAGE_KEYS.saved, savedCities);
+  renderSaved();
+  updateSaveButton();
+  showMessage(`Removed ${removed.name}.`);
+
+  const loadButtons = savedList.querySelectorAll(".chip-load");
+  const next = loadButtons[Math.min(index, loadButtons.length - 1)];
+  (next || savedHeading).focus();
+}
+
 function renderCurrent(data) {
   const condition = getWeatherText(data.code);
   currentCity.textContent = data.city;
@@ -170,9 +264,84 @@ function renderForecast(days) {
     .join("");
 }
 
+function renderHourly(hours) {
+  if (!hours || hours.length === 0) {
+    hourlySection.hidden = true;
+    return;
+  }
+  hourlySection.hidden = false;
+
+  const temps = hours.map((h) => h.temp);
+  const low = Math.min(...temps);
+  const high = Math.max(...temps);
+  const range = high - low || 1;
+
+  hourlyChart.setAttribute(
+    "aria-label",
+    `Hourly temperature today: low ${formatTemp(low)}, high ${formatTemp(high)}`
+  );
+
+  hourlyChart.innerHTML = hours
+    .map((h) => {
+      const height = 15 + ((h.temp - low) / range) * 85; 
+      const showLabel = h.hour % 3 === 0;
+      const time = `${String(h.hour).padStart(2, "0")}:00`;
+      return `
+        <li class="hour" title="${time}: ${formatTemp(h.temp)}">
+          <span class="hour-value">${showLabel ? formatTemp(h.temp, false) : ""}</span>
+          <span class="hour-track"><span class="hour-bar" style="height: ${height.toFixed(0)}%"></span></span>
+          <span class="hour-label">${showLabel ? String(h.hour).padStart(2, "0") : ""}</span>
+        </li>`;
+    })
+    .join("");
+}
+
+function renderSaved() {
+  savedEmpty.hidden = savedCities.length > 0;
+  savedList.hidden = savedCities.length === 0;
+  savedList.replaceChildren();
+
+  savedCities.forEach((city, index) => {
+    const item = document.createElement("li");
+    item.className = "chip";
+
+    const loadButton = document.createElement("button");
+    loadButton.type = "button";
+    loadButton.className = "chip-load";
+    loadButton.dataset.index = index;
+    loadButton.textContent = city.name; 
+    if (currentPlace && sameCity(city, currentPlace)) {
+      loadButton.setAttribute("aria-current", "true");
+    }
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "chip-remove";
+    removeButton.dataset.index = index;
+    removeButton.setAttribute("aria-label", `Remove ${city.name}`);
+    removeButton.textContent = "×";
+
+    item.append(loadButton, removeButton);
+    savedList.append(item);
+  });
+}
+
+function updateSaveButton() {
+  const canSave = Boolean(currentPlace && currentPlace.canSave);
+  saveButton.hidden = !canSave;
+  if (!canSave) return;
+
+  const saved = isSaved(currentPlace);
+  saveButton.textContent = saved ? "★ Saved" : "☆ Save city";
+  saveButton.setAttribute("aria-pressed", String(saved));
+}
+
 function renderAll() {
   renderCurrent(weather.current);
   renderForecast(weather.daily);
+  renderHourly(weather.hourly);
+  renderSaved();
+  updateSaveButton();
   unitToggle.textContent = unit === "C" ? "Switch to °F" : "Switch to °C";
 }
 
@@ -181,38 +350,57 @@ function showMessage(text, type = "info") {
   searchMessage.classList.toggle("is-error", type === "error");
 }
 
-function setLoading(isLoading) {
-  searchButton.disabled = isLoading;
-  locationButton.disabled = isLoading;
-  currentSection.classList.toggle("is-loading", isLoading);
-  forecastRow.classList.toggle("is-loading", isLoading);
-  if (isLoading) showMessage("Loading...");
+function setLoading(loading) {
+  isLoading = loading;
+  searchButton.disabled = loading;
+  locationButton.disabled = loading;
+  currentSection.classList.toggle("is-loading", loading);
+  forecastRow.classList.toggle("is-loading", loading);
+  if (loading) showMessage("Loading...");
 }
 
-async function loadWeather(lookup, notFoundMessage) {
+async function loadWeather(lookup, { notFound, errorText } = {}) {
   setLoading(true);
   try {
-    const data = await lookup();
-    if (data === null) {
-      showMessage(notFoundMessage, "error");
-      return;
+    const result = await lookup();
+    if (result === null) {
+      showMessage(notFound || "Nothing found.", "error");
+      return false;
     }
-    weather = data;
+
+    weather = result.data;
+    currentPlace = result.place;
+    if (currentPlace.canSave) {
+      const { name, latitude, longitude } = currentPlace;
+      writeStorage(STORAGE_KEYS.last, { name, latitude, longitude });
+    }
     renderAll();
     showMessage("");
+    return true;
   } catch (error) {
     console.error(error);
-    showMessage("Couldn't load weather. Check your connection and try again.", "error");
+    showMessage(
+      (errorText && errorText(error)) || "Couldn't load weather. Check your connection and try again.",
+      "error"
+    );
+    return false;
   } finally {
     setLoading(false);
   }
 }
 
+async function lookupPlace(place) {
+  const api = await getWeather(place.latitude, place.longitude);
+  return {
+    place: { name: place.name, latitude: place.latitude, longitude: place.longitude, canSave: true },
+    data: toWeatherData(place.name, api)
+  };
+}
+
 async function lookupCity(city) {
   const place = await getCoordinates(city);
   if (place === null) return null;
-  const api = await getWeather(place.latitude, place.longitude);
-  return toWeatherData(place.name, api);
+  return lookupPlace(place);
 }
 
 async function lookupHere() {
@@ -221,15 +409,19 @@ async function lookupHere() {
   });
   const { latitude, longitude } = position.coords;
   const api = await getWeather(latitude, longitude);
-  return toWeatherData("Your location", api);
+  return {
+    place: { name: "Your location", latitude, longitude, canSave: false },
+    data: toWeatherData("Your location", api)
+  };
 }
 
 unitToggle.addEventListener("click", () => {
   unit = unit === "C" ? "F" : "C";
+  writeStorage(STORAGE_KEYS.unit, unit);
   renderAll();
 });
 
-searchForm.addEventListener("submit", (event) => {
+searchForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const city = cityInput.value.trim();
@@ -239,8 +431,10 @@ searchForm.addEventListener("submit", (event) => {
     return;
   }
 
-  loadWeather(() => lookupCity(city), `City not found: "${city}". Check the spelling and try again.`)
-    .then(() => { cityInput.value = ""; });
+  const ok = await loadWeather(() => lookupCity(city), {
+    notFound: `City not found: "${city}". Check the spelling and try again.`
+  });
+  if (ok) cityInput.value = "";
 });
 
 locationButton.addEventListener("click", () => {
@@ -248,23 +442,35 @@ locationButton.addEventListener("click", () => {
     showMessage("Your browser doesn't support location.", "error");
     return;
   }
-  setLoading(true);
-  lookupHere()
-    .then((data) => {
-      weather = data;
-      renderAll();
-      showMessage("");
-    })
-    .catch((error) => {
-      console.error(error);
-      const denied = error && error.code === 1;
-      showMessage(
-        denied ? "Location permission was denied." : "Couldn't get your location or its weather.",
-        "error"
-      );
-    })
-    .finally(() => setLoading(false));
+  loadWeather(lookupHere, {
+    errorText: (error) =>
+      error && error.code === 1
+        ? "Location permission was denied."
+        : "Couldn't get your location or its weather."
+  });
+});
+
+saveButton.addEventListener("click", saveCurrentCity);
+
+savedList.addEventListener("click", (event) => {
+  const removeButton = event.target.closest(".chip-remove");
+  if (removeButton) {
+    removeSavedCity(Number(removeButton.dataset.index));
+    return;
+  }
+
+  const loadButton = event.target.closest(".chip-load");
+  if (loadButton && !isLoading) {
+    const city = savedCities[Number(loadButton.dataset.index)];
+    loadWeather(() => lookupPlace(city));
+  }
 });
 
 renderAll();
-loadWeather(() => lookupCity(DEFAULT_CITY), "Couldn't find the default city.");
+
+const lastPlace = readStorage(STORAGE_KEYS.last, null);
+if (isValidPlace(lastPlace)) {
+  loadWeather(() => lookupPlace(lastPlace)); 
+} else {
+  loadWeather(() => lookupCity(DEFAULT_CITY), { notFound: "Couldn't find the default city." });
+}

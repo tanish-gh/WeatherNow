@@ -1,14 +1,16 @@
 # WeatherNow: City Weather Dashboard
 
-A weather dashboard built with plain HTML, CSS and JavaScript.
+Search any city and see its current weather and a 7-day forecast. Save your favourite cities and open them with one click. Built with plain HTML, CSS and JavaScript.
 
-- Search any city: the [Open-Meteo](https://open-meteo.com/) geocoding API turns the name into coordinates, then the forecast API returns current weather and a 7-day forecast (no API key needed)
-- `getCoordinates()` and `getWeather()` use `fetch` with `async`/`await` and check `response.ok`
-- The API response is mapped into the same data shape used in Week 2, so the render functions did not change
-- `getWeatherEmoji()` and `getWeatherText()` use Open-Meteo weather codes
-- Loading message while fetching (Search button disabled), "City not found" for unknown cities, and a friendly error for network failures
-- °C/°F toggle works with live data
-- Stretch goal: "Use my location" button using `navigator.geolocation`
+- Live weather from the free [Open-Meteo](https://open-meteo.com/) API (no API key): city search via geocoding, then current conditions and a 7-day forecast
+- Save favourite cities as chips; click one to load it, press × to remove it, duplicates are blocked
+- Saved cities, the last viewed city and the chosen unit are remembered with `localStorage`
+- °C/°F toggle (temperatures are stored in Celsius and converted only when displayed)
+- "Use my location" button using the browser Geolocation API
+- Hourly temperature bar chart for today (CSS only)
+- Loading, "City not found" and network error messages
+- Responsive layout that works at 375px with no sideways scrolling; keyboard friendly, with a skip link, visible focus styles and labelled controls
+- Background theme changes with the weather (sunny, cloudy, rainy)
 
 ## Run it
 

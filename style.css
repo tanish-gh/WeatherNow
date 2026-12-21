@@ -1,4 +1,3 @@
-
 :root {
   --bg: #eaf1f6;
   --surface: #ffffff;
@@ -321,4 +320,254 @@ body[data-weather="rainy"] {
 
 @media (prefers-reduced-motion: reduce) {
   body { transition: none; }
+}
+
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.current-weather :focus-visible {
+  outline-color: #fff;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0.75rem;
+  padding: 0.5rem 1rem;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 0 0 8px 8px;
+  transform: translateY(-120%);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.search-button,
+.unit-toggle,
+.location-button,
+.save-button {
+  min-height: 2.75rem;
+}
+
+.saved-heading {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.saved-empty {
+  color: var(--ink-soft);
+}
+
+.saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 2.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.chip-load,
+.chip-remove {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.chip-load {
+  padding: 0 0.5rem 0 1rem;
+  font-weight: 700;
+}
+
+.chip-load[aria-current="true"] {
+  color: #fff;
+  background: var(--accent);
+}
+
+.chip-remove {
+  padding: 0 0.875rem 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+
+.chip-load:hover,
+.chip-remove:hover {
+  background: var(--border);
+}
+
+.chip-load[aria-current="true"]:hover {
+  background: var(--accent-dark);
+}
+
+.chip-remove:hover {
+  color: #b3261e;
+}
+
+.chip :focus-visible {
+  outline-offset: -3px;
+}
+
+.current-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.save-button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--hero-ink);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.save-button:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.save-button[aria-pressed="true"] {
+  color: var(--hero-to);
+  background: #fff;
+}
+
+.hourly-chart {
+  display: flex;
+  gap: 2px;
+  height: 11rem;
+  margin: 0;
+  padding: 1rem 0.75rem 0.75rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.hour {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hour-value,
+.hour-label {
+  height: 1.1rem;
+  font-size: 0.6875rem;
+  line-height: 1.1rem;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.hour-value {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hour-track {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.hour-bar {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  border-radius: 3px 3px 0 0;
+}
+@media (max-width: 600px) {
+  .app {
+    padding: 1.25rem 1rem 2.5rem;
+    gap: 1.25rem;
+  }
+
+  .search-form {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions > button {
+    flex: 1;
+    padding-inline: 0.75rem;
+  }
+
+  .current-weather {
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  .current-details {
+    gap: 1.25rem;
+  }
+
+  .forecast-row {
+    flex-direction: column;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .forecast-card {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    padding: 0.5rem 1rem;
+  }
+
+  .forecast-day {
+    width: 3rem;
+  }
+
+  .forecast-icon {
+    line-height: 1;
+  }
+
+  .forecast-max,
+  .forecast-min {
+    width: 3rem;
+    text-align: right;
+  }
+
+  .hourly-chart {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-loading {
+    transition: none;
+  }
 }

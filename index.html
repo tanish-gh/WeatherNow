@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="WeatherNow: current weather and a 7-day forecast for any city, with saved favourite cities.">
   <title>WeatherNow: City Weather Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,7 +11,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
+  <a class="skip-link" href="#main">Skip to weather</a>
+
+  <div class="app">
     <header class="app-header">
       <h1 class="app-title">WeatherNow</h1>
 
@@ -28,36 +31,53 @@
 
     <p class="search-message" role="status" aria-live="polite"></p>
 
-    <!-- Filled in by renderCurrent() in script.js -->
-    <section class="current-weather" aria-labelledby="current-city">
-      <div class="current-main">
-        <h2 class="current-city" id="current-city"></h2>
-        <p class="current-date"></p>
-        <p class="current-temp"></p>
-        <p class="current-condition"></p>
-      </div>
-
-      <div class="current-side">
-        <span class="current-icon" role="img" aria-label=""></span>
-        <dl class="current-details">
-          <div class="detail">
-            <dt>Wind</dt>
-            <dd class="current-wind"></dd>
-          </div>
-          <div class="detail">
-            <dt>Humidity</dt>
-            <dd class="current-humidity"></dd>
-          </div>
-        </dl>
-      </div>
+    <section class="saved" aria-labelledby="saved-heading">
+      <h2 class="saved-heading" id="saved-heading" tabindex="-1">Saved cities</h2>
+      <p class="saved-empty">No saved cities yet. Search for a city and press Save.</p>
+      <ul class="saved-list"></ul>
     </section>
 
-    <section class="forecast" aria-labelledby="forecast-heading">
-      <h2 class="forecast-heading" id="forecast-heading">7-day forecast</h2>
-      <!-- Forecast cards are created by renderForecast() in script.js -->
-      <div class="forecast-row"></div>
-    </section>
-  </main>
+    <main id="main">
+      <!-- Filled in by renderCurrent() in script.js -->
+      <section class="current-weather" aria-labelledby="current-city">
+        <div class="current-main">
+          <div class="current-title-row">
+            <h2 class="current-city" id="current-city"></h2>
+            <button class="save-button" type="button" hidden>☆ Save city</button>
+          </div>
+          <p class="current-date"></p>
+          <p class="current-temp"></p>
+          <p class="current-condition"></p>
+        </div>
+
+        <div class="current-side">
+          <span class="current-icon" role="img" aria-label=""></span>
+          <dl class="current-details">
+            <div class="detail">
+              <dt>Wind</dt>
+              <dd class="current-wind"></dd>
+            </div>
+            <div class="detail">
+              <dt>Humidity</dt>
+              <dd class="current-humidity"></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="forecast" aria-labelledby="forecast-heading">
+        <h2 class="forecast-heading" id="forecast-heading">7-day forecast</h2>
+        <!-- Forecast cards are created by renderForecast() in script.js -->
+        <div class="forecast-row"></div>
+      </section>
+
+      <section class="hourly" aria-labelledby="hourly-heading" hidden>
+        <h2 class="forecast-heading" id="hourly-heading">Today, hour by hour</h2>
+        <!-- Bars are created by renderHourly() in script.js -->
+        <ol class="hourly-chart" role="img"></ol>
+      </section>
+    </main>
+  </div>
 
   <script src="script.js"></script>
 </body>
